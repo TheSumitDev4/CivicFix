@@ -124,6 +124,8 @@ export default function MainLayout() {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileOpen}
+              aria-controls="public-mobile-navigation"
               className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
             >
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -132,7 +134,11 @@ export default function MainLayout() {
         </div>
 
         {mobileOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
+          <nav
+            id="public-mobile-navigation"
+            aria-label="Mobile navigation"
+            className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2"
+          >
             <NavLink
               to="/"
               end
@@ -216,7 +222,7 @@ export default function MainLayout() {
                 </Link>
               </div>
             )}
-          </div>
+          </nav>
         )}
       </header>
 

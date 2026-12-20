@@ -83,7 +83,12 @@ export default function ComplaintForm({
   return (
     <form onSubmit={handleSubmit} className="card-surface p-6 sm:p-8 space-y-6">
       {clientError && (
-        <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+        <div
+          id="complaint-form-error"
+          role="alert"
+          aria-live="assertive"
+          className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm"
+        >
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <span>{clientError}</span>
         </div>
@@ -99,6 +104,8 @@ export default function ComplaintForm({
           required
           minLength={5}
           maxLength={140}
+          aria-invalid={Boolean(clientError)}
+          aria-describedby={clientError ? 'complaint-form-error' : undefined}
           value={form.title}
           onChange={(e) => handleField('title', e.target.value)}
           placeholder="e.g., Broken streetlight on Oak Avenue near Ward 4 Park"
@@ -106,30 +113,36 @@ export default function ComplaintForm({
         />
       </div>
 
-      <div>
-        <span className="block text-sm font-semibold text-slate-800 mb-2">
+      <fieldset>
+        <legend className="block text-sm font-semibold text-slate-800 mb-2">
           Category <span className="text-rose-600">*</span>
-        </span>
+        </legend>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {CATEGORIES.map((category) => {
             const active = form.category === category;
             return (
-              <button
+              <label
                 key={category}
-                type="button"
-                onClick={() => handleField('category', category)}
-                className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                className={`relative px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer focus-within:ring-2 focus-within:ring-forest-600 focus-within:ring-offset-2 ${
                   active
                     ? 'bg-forest-700 text-white border-forest-700 shadow-xs'
                     : 'bg-white text-slate-700 border-slate-200 hover:border-forest-400'
                 }`}
               >
+                <input
+                  type="radio"
+                  name="category"
+                  value={category}
+                  checked={active}
+                  onChange={() => handleField('category', category)}
+                  className="sr-only"
+                />
                 {category}
-              </button>
+              </label>
             );
           })}
         </div>
-      </div>
+      </fieldset>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -142,6 +155,8 @@ export default function ComplaintForm({
             required
             minLength={2}
             maxLength={120}
+            aria-invalid={Boolean(clientError)}
+            aria-describedby={clientError ? 'complaint-form-error' : undefined}
             value={form.area}
             onChange={(e) => handleField('area', e.target.value)}
             placeholder="e.g., Green Park, Sector 7"
@@ -159,6 +174,8 @@ export default function ComplaintForm({
             required
             minLength={5}
             maxLength={300}
+            aria-invalid={Boolean(clientError)}
+            aria-describedby={clientError ? 'complaint-form-error' : undefined}
             value={form.address}
             onChange={(e) => handleField('address', e.target.value)}
             placeholder="e.g., 142 Main Street, opposite Public Library"
@@ -177,19 +194,21 @@ export default function ComplaintForm({
           required
           minLength={15}
           maxLength={2000}
+          aria-invalid={Boolean(clientError)}
+          aria-describedby={clientError ? 'complaint-form-error' : undefined}
           value={form.description}
           onChange={(e) => handleField('description', e.target.value)}
           placeholder="Describe the severity, how long the issue has persisted, and any safety hazards..."
           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600/20 focus:border-forest-600 resize-y"
         />
-        <p className="text-xs text-slate-400 mt-1 text-right">
+        <p className="text-xs text-slate-600 mt-1 text-right" aria-live="polite">
           {form.description.length} / 2000 characters
         </p>
       </div>
 
       <div>
         <span className="block text-sm font-semibold text-slate-800 mb-1.5">
-          Photo Evidence <span className="text-slate-400 font-normal">(Optional, JPEG/PNG/WebP up to 5 MB)</span>
+          Photo Evidence <span className="text-slate-600 font-normal">(Optional, JPEG/PNG/WebP up to 5 MB)</span>
         </span>
         {previewUrl ? (
           <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 max-w-md">

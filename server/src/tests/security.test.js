@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../app.js';
 import User from '../models/User.js';
+import Complaint from '../models/Complaint.js';
 import { ROLES } from '../config/constants.js';
 import { seedAdminAccount } from '../services/seedAdmin.js';
 import { assertSafeTestDatabaseUri } from './setup.js';
@@ -158,20 +159,50 @@ describe('Security Controls: Admin Seeding, Test DB Guard, Upload Validation, CO
   });
 
   it('enforces CORS origin allowlist dynamically from CLIENT_URL', async () => {
+    const originalClientUrl = process.env.CLIENT_URL;
     process.env.CLIENT_URL = 'http://localhost:5173';
 
-    const allowedRes = await request(app)
-      .get('/api/health')
-      .set('Origin', 'http://localhost:5173');
-    expect(allowedRes.status).toBe(200);
-    expect(allowedRes.headers['access-control-allow-origin']).toBe('http://localhost:5173');
-    expect(allowedRes.headers['access-control-allow-credentials']).toBe('true');
+    try {
+      const allowedRes = await request(app)
+        .get('/api/health')
+        .set('Origin', 'http://localhost:5173');
+      expect(allowedRes.status).toBe(200);
+      expect(allowedRes.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+      expect(allowedRes.headers['access-control-allow-credentials']).toBe('true');
 
-    const blockedRes = await request(app)
-      .get('/api/health')
-      .set('Origin', 'https://evil-site.example');
-    expect(blockedRes.status).toBe(403);
-    expect(blockedRes.body.success).toBe(false);
+      const blockedRes = await request(app)
+        .get('/api/health')
+        .set('Origin', 'https://evil-site.example');
+      expect(blockedRes.status).toBe(403);
+      expect(blockedRes.body.success).toBe(false);
+
+      const agent = request.agent(app);
+      const registerRes = await agent.post('/api/auth/register').send({
+        name: 'CORS Regression Tester',
+        email: 'cors.regression@civic-ward.org',
+        password: 'Password123!',
+      });
+      expect(registerRes.status).toBe(201);
+
+      const blockedMutation = await agent
+        .post('/api/complaints')
+        .set('Origin', 'https://evil-site.example')
+        .send({
+          title: 'Untrusted cross-origin report',
+          description: 'This request must not create a complaint from an untrusted origin.',
+          category: 'Roads',
+          area: 'North Gate',
+          address: '12 North Gate Avenue',
+        });
+      expect(blockedMutation.status).toBe(403);
+      expect(await Complaint.countDocuments()).toBe(0);
+    } finally {
+      if (originalClientUrl === undefined) {
+        delete process.env.CLIENT_URL;
+      } else {
+        process.env.CLIENT_URL = originalClientUrl;
+      }
+    }
   });
 
   it('handles malformed query-string objects safely without NoSQL injection', async () => {

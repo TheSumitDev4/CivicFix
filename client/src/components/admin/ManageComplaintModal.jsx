@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, Building2, RefreshCw, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { DEPARTMENTS, VALID_STATUS_TRANSITIONS } from '../../utils/constants.js';
@@ -18,6 +18,11 @@ export default function ManageComplaintModal({ complaint, onClose, onUpdated }) 
   const [note, setNote] = useState('');
   const [savingDept, setSavingDept] = useState(false);
   const [savingStatus, setSavingStatus] = useState(false);
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!complaint) return;
@@ -29,6 +34,44 @@ export default function ManageComplaintModal({ complaint, onClose, onUpdated }) 
     setRejectionReason(complaint.rejectionReason || '');
     setNote('');
   }, [complaint]);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement;
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+
+      const focusable = dialogRef.current.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
+    };
+  }, []);
 
   if (!complaint) return null;
 
@@ -90,16 +133,25 @@ export default function ManageComplaintModal({ complaint, onClose, onUpdated }) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="manage-complaint-title"
+        className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden"
+      >
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-gradient-to-r from-brand-50/70 to-white">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
               <StatusBadge status={complaint.status} size="md" />
               <span className="text-xs font-medium text-slate-500">{complaint.category}</span>
             </div>
-            <h2 className="text-lg font-bold text-slate-900 mt-1 truncate">{complaint.title}</h2>
+            <h2 id="manage-complaint-title" className="text-lg font-bold text-slate-900 mt-1 truncate">
+              {complaint.title}
+            </h2>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close modal"
@@ -139,7 +191,11 @@ export default function ManageComplaintModal({ complaint, onClose, onUpdated }) 
                   <Building2 className="w-4 h-4 text-forest-700" />
                   Assign Department
                 </div>
+                <label htmlFor="assign-department" className="sr-only">
+                  Department to assign
+                </label>
                 <select
+                  id="assign-department"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-forest-600"
@@ -173,10 +229,11 @@ export default function ManageComplaintModal({ complaint, onClose, onUpdated }) 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="next-valid-status" className="block text-xs font-semibold text-slate-700 mb-1">
                     Next Valid Status
                   </label>
                   <select
+                    id="next-valid-status"
                     value={nextStatus}
                     onChange={(e) => setNextStatus(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-forest-600"
@@ -191,10 +248,11 @@ export default function ManageComplaintModal({ complaint, onClose, onUpdated }) 
 
                 {nextStatus === 'Rejected' ? (
                   <div>
-                    <label className="block text-xs font-semibold text-rose-700 mb-1">
+                    <label htmlFor="rejection-reason" className="block text-xs font-semibold text-rose-700 mb-1">
                       Mandatory Rejection Reason *
                     </label>
                     <textarea
+                      id="rejection-reason"
                       rows={3}
                       required
                       minLength={10}
@@ -206,10 +264,11 @@ export default function ManageComplaintModal({ complaint, onClose, onUpdated }) 
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label htmlFor="progress-notes" className="block text-xs font-semibold text-slate-700 mb-1">
                       Resolution / Progress Notes
                     </label>
                     <textarea
+                      id="progress-notes"
                       rows={3}
                       value={nextStatus === 'Resolved' ? resolutionNotes : note}
                       onChange={(e) =>
