@@ -73,7 +73,7 @@ CivicFix/
 │   │   ├── models/          # User & Complaint Mongoose schemas
 │   │   ├── routes/          # Express routers
 │   │   ├── services/        # Cloudinary service, secure admin seed script
-│   │   ├── tests/           # Vitest + Supertest integration test suite (23 tests)
+│   │   ├── tests/           # Vitest + Supertest integration test suite (26 tests)
 │   │   ├── utils/           # AppError, JWT cookie helper, status state machine
 │   │   ├── validators/      # Backend request validation middleware
 │   │   ├── app.js
@@ -87,7 +87,7 @@ CivicFix/
 │   ├── testing.md           # Automated & manual testing guide
 │   ├── screenshots.md       # Screenshot capture guidelines
 │   ├── screenshots/         # Genuine application screenshots
-│   └── code0-usage-log.md   # Usage log template
+│   └── code0-usage-log.md   # Code0 activity log
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -182,12 +182,38 @@ npm run build    # Frontend production bundle check (Vite 6)
 ```
 
 Latest verified results (Node `v22.20.0`, npm `10.9.3`):
-- **Backend test suite (`npm test`)**: **23 / 23 tests passed** across 4 suites (`auth`: 5, `complaints`: 5, `admin`: 5, `security`: 8)
-- **Frontend production build (`npm run build`)**: **Passed** (`2,122` modules transformed, zero errors)
+- **Automated backend tests (`npm test`)**: **26 / 26 tests passed** across 4 suites (`auth`: 7, `complaints`: 5, `admin`: 6, `security`: 8) on merged `main` (`129.47s`, Vitest `v4.1.12`, MongoDB `8.3.16`)
+- **Live API integration checks**: **19 / 19 checks passed** via Vite proxy (`http://localhost:5174/api`) against live **MongoDB Atlas** (health, auth, role escalation guard, RBAC, complaint CRUD without images, filters/search/sorting, upvoting, tracking, public stats, NoSQL hardening, CORS)
+- **Browser UI workflow checks (CDP against live app)**: **27 / 27 checks passed** across citizen and administrator workflows (`0` console errors, `0` page exceptions, `0` unexpected HTTP errors; `1440×900` desktop & `390×844` mobile)
+- **Frontend production build (`npm run build`)**: **Passed** (`vite v6.4.6`, `2,122` modules transformed in `14.29s`; non-blocking chunk-size warning for `885.91 kB` JS bundle)
 - **Security audits (`npm audit`)**: **0 vulnerabilities** in root (25 deps), server (250 deps), and client (228 deps)
-- **Browser UI E2E (CDP against live app)**: **27 / 27 checks passed** (`0` console errors, `0` page exceptions, `0` unexpected HTTP errors)
+- **Cloudinary image uploads**: **Untested** (Cloudinary credentials unavailable)
 
-See [docs/testing.md](docs/testing.md) for the complete test matrix and manual checklist.
+See [docs/testing.md](docs/testing.md) for the test matrix and verification results.
+
+## AI Development Experience – Frigga Code0
+
+I used Frigga Code0 as a development assistant and independently reviewed its changes and verification results:
+
+### 1. Architecture and security review (Read-only)
+
+- **Code0 helped with:** Reviewing the MERN architecture and security controls across authentication, authorization, JWT cookies, validation, API errors, and frontend/backend integration.
+- **I independently reviewed or verified:** The relevant middleware, routes, JWT utilities, models, controllers, and tests, and distinguished repository findings from deployment-specific checks.
+- **Outcome:** No confirmed exploitable vulnerability was identified. CORS, TLS/proxy, cookie, and secret configuration remained runtime verification items; the review changed no files and ran no tests.
+
+### 2. Security regression test coverage
+
+- **Code0 helped with:** Adding focused regression tests in `server/src/tests/auth.test.js` (secure cookie attributes & malformed cookie rejection), `server/src/tests/security.test.js` (CORS / cross-origin checks), and `server/src/tests/admin.test.js` (unauthenticated admin RBAC check).
+- **I independently reviewed or verified:** The added test coverage and ran `npm --prefix server test -- src/tests/auth.test.js src/tests/security.test.js src/tests/admin.test.js`, plus the full `npm test` suite on merged `main`.
+- **Outcome:** All 3 targeted test files passed (**21/21 tests**). The full automated backend suite separately passed (**4/4 files, 26/26 tests**).
+
+### 3. Frontend accessibility and UI improvements
+
+- **Code0 helped with:** Improving dialog keyboard/focus behavior, form semantics and live feedback, and accessible mobile navigation in `ManageComplaintModal.jsx`, `ComplaintForm.jsx`, `AdminLayout.jsx`, and `MainLayout.jsx`.
+- **I independently reviewed or verified:** The committed changes in commit `ec9d94e`, reran the targeted backend tests, and ran `npm --prefix client run build`.
+- **Outcome:** The targeted backend tests passed (3 files, **21/21 tests**), and the Vite production build succeeded after transforming 2,122 modules in `14.29s` (non-blocking warning for an `885.91 kB` JavaScript chunk).
+
+See the [Code0 usage log](docs/code0-usage-log.md) for the recorded activity details.
 
 ## Documentation
 
