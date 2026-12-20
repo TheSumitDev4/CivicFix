@@ -33,6 +33,13 @@ async function createCitizenAgent() {
 }
 
 describe('Admin API (/api/admin)', () => {
+  it('requires authentication before applying the admin role check', async () => {
+    const res = await request(app).get('/api/admin/stats');
+
+    expect(res.status).toBe(401);
+    expect(res.body.success).toBe(false);
+  });
+
   it('blocks citizens from accessing any administrative endpoint with 403', async () => {
     const citizenAgent = await createCitizenAgent();
 
