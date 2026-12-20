@@ -103,7 +103,7 @@ export default function AdminLayout() {
 
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-64 h-full shadow-xl">
+          <div id="admin-mobile-navigation" className="w-64 h-full shadow-xl">
             <SidebarContent />
           </div>
           <div
@@ -120,6 +120,8 @@ export default function AdminLayout() {
             onClick={() => setSidebarOpen(true)}
             className="p-2 rounded-lg text-slate-700 hover:bg-slate-100"
             aria-label="Open admin menu"
+            aria-expanded={sidebarOpen}
+            aria-controls="admin-mobile-navigation"
           >
             <Menu className="w-5 h-5" />
           </button>
