@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  /* Primary Civic Navy / Blue palette */
+  --color-brand-50: #f0f5fb;
+  --color-brand-100: #dce8f6;
+  --color-brand-200: #b8d1ee;
+  --color-brand-300: #84b0e0;
+  --color-brand-400: #4d88cc;
+  --color-brand-500: #2864b3;
+  --color-brand-600: #1d4f96;
+  --color-brand-700: #173f7a;
+  --color-brand-800: #123260;
+  --color-brand-900: #0c2344;
+  --color-brand-950: #07162b;
+
+  /* Subtle Civic Green accent (verified, resolved, live status) */
+  --color-civic-50: #eefaf4;
+  --color-civic-100: #d5f2e4;
+  --color-civic-200: #ace4c9;
+  --color-civic-500: #169c65;
+  --color-civic-600: #0f7d50;
+  --color-civic-700: #0c6340;
+  --color-civic-800: #094d32;
+
+  /* Backwards-compatible alias kept for any residual utility references */
+  --color-forest-50: #f0f5fb;
+  --color-forest-100: #dce8f6;
+  --color-forest-200: #b8d1ee;
+  --color-forest-300: #84b0e0;
+  --color-forest-400: #4d88cc;
+  --color-forest-500: #2864b3;
+  --color-forest-600: #1d4f96;
+  --color-forest-700: #173f7a;
+  --color-forest-800: #123260;
+  --color-forest-900: #0c2344;
+  --color-forest-950: #07162b;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #f5f7fa;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #2864b3;
+    outline-offset: 2px;
+  }
+}
+
+.card-surface {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+  box-shadow: 0 1px 3px rgba(12, 35, 68, 0.05), 0 1px 2px rgba(12, 35, 68, 0.03);
+}
+
+.card-interactive {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+  box-shadow: 0 1px 3px rgba(12, 35, 68, 0.05), 0 1px 2px rgba(12, 35, 68, 0.03);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.card-interactive:hover {
+  border-color: #84b0e0;
+  box-shadow: 0 10px 25px -8px rgba(12, 35, 68, 0.12), 0 4px 10px -4px rgba(12, 35, 68, 0.06);
+  transform: translateY(-2px);
+}
+
+.hero-surface {
+  background:
+    radial-gradient(ellipse 65% 55% at 88% 12%, rgba(40, 100, 179, 0.38), transparent 65%),
+    radial-gradient(ellipse 40% 45% at 12% 95%, rgba(22, 156, 101, 0.16), transparent 65%),
+    linear-gradient(140deg, #07162b 0%, #0c2344 52%, #123260 100%);
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}

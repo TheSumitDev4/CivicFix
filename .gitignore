@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Environment variables
+.env
+.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+server/.env
+server/.env.*
+client/.env
+client/.env.*
+!.env.example
+!server/.env.example
+!client/.env.example
+
+# Local debugging profiles & temp artifacts
+.chrome-profile/
+chrome-debug*/
+tmp/
+*.pem
+*.key
+
+# Build outputs
+client/dist/
+dist/
+build/
+
+# Test & coverage
+coverage/
+server/coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
